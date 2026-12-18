@@ -31,6 +31,8 @@ classdef LCR_E4980AL < aDevice & adev_traits.LCR_meter_traits
     properties(Access = private)
         Serial_number = [];
         Accuracy_level = [];
+        % NOTE: Accuracy_level is a number (1, 2, 3, 4)
+        % higher value means mote accurate but longer measurment
     end
 
     %--------------------------------PUBLIC--------------------------------
@@ -256,7 +258,6 @@ classdef LCR_E4980AL < aDevice & adev_traits.LCR_meter_traits
             arguments
                 obj LCR_E4980AL
             end
-            obj.set_measurment_function("Z-thd"); % NOTE: every time
             [R_abs, Phi_deg] = obj.get_readings();
         end
         
@@ -268,6 +269,13 @@ classdef LCR_E4980AL < aDevice & adev_traits.LCR_meter_traits
             Max_amp = 2+2e-9;
             Min_freq = 20;
             Max_freq = 300e3+2e-9;
+        end
+
+        function init_R_Phi_readings_override(obj)
+            arguments
+                obj LCR_E4980AL
+            end
+            obj.set_measurment_function("Z-thd");
         end
         
     end

@@ -67,22 +67,35 @@ classdef LCR_meter_traits < handle
                 Time_profile string {mustBeMember(Time_profile, ...
                     ["ultra_fast", "common", "fine", "most_accurate", ""])} = ""
             end
+
+            obj.init_R_Phi_readings_override();
+
             if Time_profile ~= ""
                 obj.set_accuracy_level(Time_profile);
             end
             Accuracy_level = obj.get_accuracy_level();
-            % FIXME: need tests
+
+            % FIXME: need tests for N, N_skip values
             switch Accuracy_level
                 case 1 % ultra_fast
                     N = 3;
+                    N_skip = 0;
                 case 2 % common
                     N = 4;
+                    N_skip = 0;
                 case 3 % fine
                     N = 5;
+                    N_skip = 1;
                 case 4 % most_accurate
                     N = 7;
+                    N_skip = 2;
                 otherwise
                     N = 3;
+            end
+            if N_skip > 0
+                for i = 1:N_skip
+                    [~, ~] = obj.get_R_Phi_override();
+                end
             end
             R_abs_arr = NaN(1, N);
             Phi_deg_arr = NaN(1, N);
@@ -117,6 +130,7 @@ classdef LCR_meter_traits < handle
         Accuracy_level = get_accuracy_level_override(obj);
         [R_abs, Phi_deg] = get_R_Phi_override(obj);
         [Min_amp, Max_amp, Min_freq, Max_freq] = get_max_amp_and_freq_override(obj);
+        init_R_Phi_readings_override(obj); % NOTE: set reading params to R-Phi
     end
 
     methods (Access = public, Abstract)

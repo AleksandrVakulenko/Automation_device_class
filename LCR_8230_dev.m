@@ -30,6 +30,8 @@ classdef LCR_8230_dev < aDevice & adev_traits.LCR_meter_traits
     properties(Access = private)
         Serial_number = [];
         Accuracy_level = [];
+        % NOTE: Accuracy_level is a number (1, 2, 3, 4)
+        % higher value means mote accurate but longer measurment
     end
 
     methods (Access = public)
@@ -125,6 +127,13 @@ classdef LCR_8230_dev < aDevice & adev_traits.LCR_meter_traits
             obj.send_and_log(CMD);
         end
 
+        function set_measure_settings(obj)
+            obj.send_and_log(':FETCh:MODE QUERy');
+            obj.send_and_log(':MEASure:TRIGger:MODE SINGle');
+            obj.send_and_log(':MEASure:AVERage 1');
+            obj.send_and_log(':MEASure:TRIGger:DELay 0');
+        end
+
         function set_out_param_to_Z_DEG(obj)
             arguments
                 obj
@@ -136,7 +145,8 @@ classdef LCR_8230_dev < aDevice & adev_traits.LCR_meter_traits
         function set_measure_speed(obj, speed)
             arguments
                 obj
-                speed {mustBeMember(speed, ["slow", "medium", "fast"])}
+                speed {mustBeMember(speed, ...
+                    ["maximum", "fast", "medium", "slow", "slow2"])}
             end
             CMD = [':MEASure:SPEEd ' char(speed)];
             obj.send_and_log(CMD);
@@ -185,10 +195,7 @@ classdef LCR_8230_dev < aDevice & adev_traits.LCR_meter_traits
         end
 
         function [RDC, Z, DEG, resp] = measure_and_read_Z_DEG(obj)
-            obj.set_out_param_to_Z_DEG() % NOTE: every time
-            obj.send_and_log('*TRG');
-            pause(0.2); % FIXME: wait result debug
-            resp = obj.query_and_log(':FETCh?');
+            resp = obj.query_and_log(':TRIGger?');
             try
                 [data, num] = sscanf(resp, "%f, %f, %f, %f");
             catch
@@ -251,7 +258,7 @@ classdef LCR_8230_dev < aDevice & adev_traits.LCR_meter_traits
                 case 3
                     obj.set_measure_speed("slow")
                 case 4
-                    obj.set_measure_speed("slow")
+                    obj.set_measure_speed("slow2")
             end
         end
 
@@ -277,6 +284,14 @@ classdef LCR_8230_dev < aDevice & adev_traits.LCR_meter_traits
             Max_amp = 1+2e-9; % FIXME: check this
             Min_freq = 10;
             Max_freq = 30e6+2e-9; % FIXME: check this
+        end
+
+        function init_R_Phi_readings_override(obj)
+            arguments
+                obj LCR_8230_dev
+            end
+            obj.set_out_param_to_Z_DEG();
+            obj.set_measure_settings();
         end
         
     end

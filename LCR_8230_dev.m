@@ -195,6 +195,7 @@ classdef LCR_8230_dev < aDevice & adev_traits.LCR_meter_traits
         end
 
         function [RDC, Z, DEG, resp] = measure_and_read_Z_DEG(obj)
+			% NOTE: init_R_Phi_readings_override must be called befor this function
             resp = obj.query_and_log(':TRIGger?');
             try
                 [data, num] = sscanf(resp, "%f, %f, %f, %f");

@@ -91,6 +91,7 @@ classdef LCR_meter_traits < handle
                     N_skip = 2;
                 otherwise
                     N = 3;
+					N_skip = 0;
             end
             if N_skip > 0
                 for i = 1:N_skip

@@ -254,6 +254,7 @@ classdef LCR_E4980AL < aDevice & adev_traits.LCR_meter_traits
             Accuracy_level = obj.Accuracy_level;
         end
         
+		% NOTE: init_R_Phi_readings_override must be called befor this function
         function [R_abs, Phi_deg] = get_R_Phi_override(obj)
             arguments
                 obj LCR_E4980AL

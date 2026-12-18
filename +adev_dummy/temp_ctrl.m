@@ -33,11 +33,11 @@ classdef temp_ctrl < aDevice & adev_traits.Temp_ctrl_traits
             end
             [~, Full_address] = con_utils.VISA_parse_COM_string(COM_port);
             obj@aDevice(Connector_empty());
-            disp(['TController Cryotel TC311 connected at port: ' char(Full_address)])
+            disp('Dummy Temp Controller connected at port: null')
         end
 
         function resp_str = get_IDN(obj)
-            resp_str = "DUMMY Temp Controller";
+            resp_str = "Dummy Temp Controller";
         end
 
     end
